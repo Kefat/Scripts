@@ -10,9 +10,16 @@ DOMAIN,xlog.jd.com,REJECT
 DOMAIN,janapi.jd.com,REJECT
 
 [URL Rewrite]
+^https:\/\/m15\.360buyimg\.com\/mobilecms\/jfs\/t1\/459540\/14\/ - reject
+^https:\/\/m15\.360buyimg\.com\/mobilecms\/jfs\/t1\/407509\/6\/ - reject
+^https:\/\/m15\.360buyimg\.com\/mobilecms\/jfs\/t1\/400113\/17\/ - reject
+^https:\/\/m15\.360buyimg\.com\/mobilecms\/jfs\/t1\/514348\/38\/ - reject
+^https:\/\/m15\.360buyimg\.com\/mobilecms\/jfs\/t1\/557162\/4\/ - reject
+^https:\/\/m15\.360buyimg\.com\/mobilecms\/jfs\/t1\/407783\/15\/ - reject
+^https:\/\/m\.360buyimg\.com\/mobilecms\/s1125x2436_jfs\/t1\/ - reject
 
 [Script]
 京东 = type=http-response, pattern=^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome), script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/jingdong/jingdong.js, requires-body=true, timeout=60
 
 [MITM]
-hostname = %APPEND% api.m.jd.com
+hostname = %APPEND% api.m.jd.com, m.360buyimg.com, m15.360buyimg.com
