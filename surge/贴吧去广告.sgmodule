@@ -1,14 +1,6 @@
 #!name=百度贴吧去广告
 #!desc=移除开屏广告、信息流广告和帖内广告，自用12.32.3
-#!author=ZenmoFeiShi[https://github.com/ZenmoFeiShi], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md], app2smile[https://github.com/app2smile]
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Tieba.png
-#!category=BetaModule
-#!openUrl=https://apps.apple.com/app/id477927812
-#!tag=去广告
-#!system_version=15
-#!loon_version=3.2.1(749)
-#!homepage=https://github.com/luestr/ProxyResource/blob/main/README.md
-#!date=2024-10-20 18:25:56
+
 
 [Rule]
 DOMAIN,afd.baidu.com,REJECT,extended-matching,pre-matching
