@@ -1,35 +1,34 @@
 #!name=百度贴吧去广告
 #!desc=移除开屏广告、信息流广告和帖内广告，自用12.32.3
-#!author=ZenmoFeiShi[https://github.com/ZenmoFeiShi], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md], app2smile[https://github.com/app2smile]
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Tieba.png
-#!category=BetaModule
-#!openUrl=https://apps.apple.com/app/id477927812
-#!tag=去广告
-#!system_version=15
-#!loon_version=3.2.1(749)
-#!homepage=https://github.com/luestr/ProxyResource/blob/main/README.md
-#!date=2024-10-20 18:25:56
+#!arguments=隐藏辅助功能:0,隐藏成为贴吧会员:0
+#!arguments-desc=隐藏辅助功能: [我的页] 辅助功能入口\n　├ 1: 隐藏\n　└ 0: 显示\n\n隐藏成为贴吧会员: [我的页] 会员横幅\n　├ 1: 隐藏\n　└ 0: 显示\n隐藏后会留白色空框。
 
 [Rule]
 DOMAIN,afd.baidu.com,REJECT,extended-matching,pre-matching
 DOMAIN,mobads.baidu.com,REJECT,extended-matching,pre-matching
-DOMAIN,180.76.76.200,REJECT,extended-matching,pre-matching
-IP-CIDR,180.76.76.200/32,REJECT,no-resolve,pre-matching
-
-[Map Local]
-^https:\/\/tiebac\.baidu\.com\/c\/f\/search\/discover data-type=text data="{}" status-code=200
+DOMAIN,180.76.76.200,REJECT-DROP,pre-matching
+IP-CIDR,180.76.76.200/32,REJECT-DROP,no-resolve,pre-matching
+[Body Rewrite]
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/f/ad/getSplashAd$ 'if .error_code == 0 then .error_code = 2230209 | .data = null end'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/tiebaads/commonbatch\?[^#]*adcmd= 'if .error_code == 0 and (.res.ad | type) == "array" and (.res.ad | length) > 0 then .res.ad = [] end'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/f/pb/picpage$ 'if (.recom_live_list | type) == "array" and (.recom_live_list | length) > 0 then .recom_live_list = [] end'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/s/sync$ '(if .floating_icon then .floating_icon = null end) | (if .advertisement_config.advertisement_str then .advertisement_config = null end) | (if .cloud_control_data_info.common_config.external_abtest_switch then .cloud_control_data_info.common_config.external_abtest_switch = null end) | (if (.config.switch | type) == "array" then .config.switch |= map(if (.name | IN("platform_csj_init", "platform_ks_init", "platform_gdt_init", "platform_baidu_bqt_init", "platform_jy_init", "platform_ubix_init", "platform_hw_init", "ad_baichuan_open")) and .type != "0" then .type = "0" end) end) | (if .screen_fill_data_result.screen_fill_advertisement_bear_switch == "1" then .screen_fill_data_result.screen_fill_advertisement_bear_switch = "0" end) | (if .screen_fill_data_result.screen_fill_advertisement_plj_cpc_switch == "1" then .screen_fill_data_result.screen_fill_advertisement_plj_cpc_switch = "0" end) | (if .screen_fill_data_result.screen_fill_advertisement_plj_switch == "1" then .screen_fill_data_result.screen_fill_advertisement_plj_switch = "0" end) | (if .ad_stlog_switch == "1" then .ad_stlog_switch = "0" end) | (if .lcs_strategy.conn_conf == "0" then .lcs_strategy.conn_conf = "1" end) | (if (.index_tab_info | type) == "array" then .index_tab_info |= map(select(.show_type != "1")) end) | (if (.new_index_tab_info | type) == "array" then .new_index_tab_info |= map(select(.show_type != "1")) end)'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/f/frs/page$ '(if (.live_fuse_forum | type) == "array" and (.live_fuse_forum | length) > 0 then .live_fuse_forum = [] end) | (if .activityhead.is_ad then .activityhead = {} end) | (if (.thread_list | type) == "array" and (.thread_list | length) > 0 then .thread_list |= map(select(.ala_info? == null)) end) | (if (.forum.banner_list.app | type) == "array" then .forum.banner_list.app |= map(if (.goods_info | type) == "array" and (.goods_info | length) > 0 then .goods_info = [] end) end)'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/f/frs/threadlist$ 'if (.banner_list.app | type) == "array" then .banner_list.app |= map(if (.goods_info | type) == "array" and (.goods_info | length) > 0 then .goods_info = [] end) end'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/f/pb/page$ '(if .recom_ala_info.live_id then .recom_ala_info = null end) | (if (.post_list | type) == "array" and (.post_list | length) > 0 then .post_list |= map(if .outer_item then .outer_item = null end) end) | (if (.banner_list.app | type) == "array" then .banner_list.app |= map(if (.goods_info | type) == "array" and (.goods_info | length) > 0 then .goods_info = [] end) end) | (if (.banner_list.pb_banner_ad.goods_info | type) == "array" and (.banner_list.pb_banner_ad.goods_info | length) > 0 then .banner_list.pb_banner_ad.goods_info = [] end)'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/f/excellent/personalized$ '(if (.banner_list.app | type) == "array" then .banner_list.app |= map(if (.goods_info | type) == "array" and (.goods_info | length) > 0 then .goods_info = [] end) end) | (if (.thread_list | type) == "array" and (.thread_list | length) > 0 then .thread_list |= map(select(.ala_info? == null)) end) | (if .live_answer then .live_answer = null end)'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/f/frs/generalTabList$ 'if (.app_list | type) == "array" then .app_list |= map(if (.goods_info | type) == "array" and (.goods_info | length) > 0 then .goods_info = [] end) end'
+http-response-jq ^https?://tiebac\.baidu\.com/c/u/user/profile$ '(if "{{{隐藏成为贴吧会员}}}" == "1" then del(.vip_banner) end) | del(.duxiaoman_entry, .duxiaoman, .finance_tab) | (if (.custom_grid | type) == "array" then .custom_grid |= map(select(.title != "游戏大厅")) end) | (if (.zone_info | type) == "array" then .zone_info |= map(select(.type != "game" and .type != "commerce" and .type != "banner" and ("{{{隐藏辅助功能}}}" != "1" or .type != "auxiliary_func")) | (if (.common_func.common_func_other | type) == "array" then .common_func.common_func_other |= map(select(.name != "兑换商城" and .name != "印记中心" and (.name | test("贴贝") | not))) end) | (if (.common_func.common_func_other_new | type) == "array" then .common_func.common_func_other_new |= map(select(.name != "兑换商城" and .name != "印记中心" and (.name | test("贴贝") | not))) end)) end)'
+http-response-jq ^https?://tiebac\.baidu\.com/c/f/sidebar/home$ 'del(.game_center, .task_list, .vip_banner, .aiapps)'
+http-response-jq ^https?://tieba\.baidu\.com/c/f/forum/getForumAlbum$ '.forum_album = []'
+http-response-jq ^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/f/frs/frsBottom$ 'del(.card_activity, .friend_forum) | (if (.area_data | type) == "array" then .area_data |= map(select(.area_type != "activity-card" and .area_type != "core-card")) end)'
 
 [Script]
 清理首页 = type=http-response, pattern=^https:\/\/tiebac\.baidu\.com\/livefeed\/feed, script-path=https://raw.githubusercontent.com/Kefat/Scripts/main/Crack/TB.js, requires-body=true
-
 清理我的页面 = type=http-response, pattern=^https:\/\/tiebac\.baidu\.com\/c\/u\/user\/profile, script-path=https://raw.githubusercontent.com/Kefat/Scripts/main/Crack/TB.js, requires-body=true
-
 清理首页 = type=http-response, pattern=^https:\/\/tieba\.baidu\.com\/c\/f\/frs\/frsBottom, script-path=https://raw.githubusercontent.com/Kefat/Scripts/main/Crack/TB.js, requires-body=true
-
-贴吧json = type=http-response,pattern=^http(s:\/\/tiebac|:\/\/c\.tieba)\.baidu\.com\/(c\/(s\/sync|f\/(frs\/(page|threadlist|generalTabList)|pb\/(pic)?page|excellent\/personalized))$|tiebaads\/commonbatch\?),requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/app2smile/rules/master/js/tieba-json.js,script-update-interval=0
-
-贴吧proto = type=http-response,pattern=^http(s:\/\/tiebac|:\/\/c\.tieba)\.baidu\.com\/c\/f\/(frs\/(page|threadlist|generalTabList)|pb\/page|excellent\/personalized)\?cmd,requires-body=1,binary-body-mode=1,max-size=-1,script-path=https://raw.githubusercontent.com/app2smile/rules/master/js/tieba-proto.js,argument=per_filter_video_thread={{{per_filter_video}}}
+贴吧-proto = type=http-response,pattern=^https?://(?:tiebac|c\.tieba)\.baidu\.com/c/(?:b/ad/adBid|f/(?:frs/(?:page|threadlist|generalTabList)|ad/getFeedAd|pb/page|excellent/personalized))\?cmd,requires-body=1,binary-body-mode=1,max-size=-1,script-path=https://raw.githubusercontent.com/Kefat/Scripts/main/Crack/proto.js
 
 [MITM]
-hostname = %APPEND% tiebac.baidu.com, tieba.baidu.com
+hostname = %APPEND% tiebac.baidu.com, c.tieba.baidu.com, tieba.baidu.com
 
